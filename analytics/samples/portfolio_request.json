@@ -1,0 +1,58 @@
+{
+  "as_of": "2026-12-03",
+  "assumptions": {
+    "vacancy_allowance": 0.05
+  },
+  "properties": [
+    {
+      "property_id": "p-1",
+      "name": "Skyline Residences",
+      "city": "Bengaluru",
+      "property_type": "apartment",
+      "purchase_price": 42000000,
+      "annual_operating_cost": 420000,
+      "units": [
+        {
+          "unit_id": "u1",
+          "status": "occupied",
+          "monthly_rent": 38000,
+          "area_sqft": 1150,
+          "bedrooms": 2
+        },
+        {
+          "unit_id": "u2",
+          "status": "vacant",
+          "monthly_rent": 52000,
+          "area_sqft": 1620,
+          "bedrooms": 3
+        }
+      ],
+      "rent_schedules": [
+        {
+          "due_date": "2026-10-01",
+          "amount_due": 38000,
+          "amount_paid": 38000,
+          "late_fee": 0,
+          "status": "paid"
+        },
+        {
+          "due_date": "2026-11-01",
+          "amount_due": 38000,
+          "amount_paid": 0,
+          "late_fee": 1900,
+          "status": "overdue"
+        }
+      ],
+      "maintenance": [
+        {
+          "category": "plumbing",
+          "priority": "high",
+          "status": "resolved",
+          "cost": 3500,
+          "created_at": "2026-11-01T10:00:00Z",
+          "resolved_at": "2026-11-03T10:00:00Z"
+        }
+      ]
+    }
+  ]
+}

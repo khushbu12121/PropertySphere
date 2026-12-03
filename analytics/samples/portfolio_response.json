@@ -1,0 +1,119 @@
+{
+  "as_of": "2026-12-03",
+  "portfolio": {
+    "property_count": 1,
+    "total_units": 2,
+    "occupied_units": 1,
+    "occupancy_rate": 50.0,
+    "economic_occupancy_rate": 42.22,
+    "monthly_in_place_rent": 38000.0,
+    "annual_in_place_rent": 456000.0,
+    "gross_yield_pct": 1.09,
+    "net_yield_pct": 0.08,
+    "total_arrears": 39900.0,
+    "arrears_aging": {
+      "0_30": 0.0,
+      "31_60": 39900.0,
+      "61_90": 0.0,
+      "90_plus": 0.0
+    },
+    "collection_rate_pct": 48.78,
+    "maintenance_cost": 3500.0,
+    "maintenance_cost_by_category": {
+      "plumbing": 3500.0
+    },
+    "estimated_portfolio_value": 15062500.0,
+    "purchase_value": 42000000.0,
+    "avg_performance_score": 45.01
+  },
+  "properties": [
+    {
+      "property_id": "p-1",
+      "name": "Skyline Residences",
+      "city": "Bengaluru",
+      "property_type": "apartment",
+      "occupancy": {
+        "total_units": 2,
+        "occupied_units": 1,
+        "occupancy_rate": 50.0,
+        "economic_occupancy_rate": 42.22,
+        "monthly_potential_rent": 90000.0,
+        "monthly_in_place_rent": 38000.0,
+        "units_by_status": {
+          "occupied": 1,
+          "vacant": 1
+        }
+      },
+      "yield": {
+        "gross_yield_pct": 1.09,
+        "net_yield_pct": 0.08,
+        "net_operating_income": 32500.0
+      },
+      "arrears": {
+        "total_arrears": 39900.0,
+        "unpaid_instalments": 1,
+        "aging": {
+          "0_30": 0.0,
+          "31_60": 39900.0,
+          "61_90": 0.0,
+          "90_plus": 0.0
+        },
+        "billed_to_date": 77900.0,
+        "collected_to_date": 38000.0,
+        "collection_rate_pct": 48.78
+      },
+      "maintenance": {
+        "request_count": 1,
+        "open_requests": 0,
+        "total_cost": 3500.0,
+        "cost_by_category": {
+          "plumbing": 3500.0
+        },
+        "requests_by_priority": {
+          "high": 1
+        },
+        "avg_resolution_days": 2.0,
+        "cost_pct_of_rent": 0.77
+      },
+      "valuation": {
+        "method": "income_capitalisation",
+        "cap_rate": 0.04,
+        "vacancy_allowance": 0.05,
+        "stabilised_noi": 602500.0,
+        "estimated_value": 15062500.0,
+        "value_per_sqft": 5437.73,
+        "change_vs_purchase_pct": -64.14,
+        "disclaimer": "Indicative estimate from rental income only; not a professional appraisal."
+      },
+      "performance": {
+        "score": 45.01,
+        "band": "poor",
+        "components": {
+          "occupancy": 50.0,
+          "collection": 48.78,
+          "yield_vs_target": 2.29,
+          "maintenance_efficiency": 99.23
+        }
+      }
+    }
+  ],
+  "assumptions": {
+    "cap_rate_override": null,
+    "default_cap_rates": {
+      "residential": 0.04,
+      "commercial": 0.075
+    },
+    "vacancy_allowance": 0.05,
+    "target_net_yield": {
+      "residential": 0.035,
+      "commercial": 0.07
+    },
+    "score_weights": {
+      "occupancy": 0.4,
+      "collection": 0.3,
+      "yield": 0.2,
+      "maintenance": 0.1
+    },
+    "arrears_window": "instalments due on or before as_of"
+  }
+}

@@ -1,0 +1,45 @@
+# Production-like override (PREPARED ONLY — not deployed).
+# Usage on a VM:  docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml --env-file .env.production up -d
+# Differences: images pulled from a registry, database/redis/analytics NOT published on host ports,
+# only nginx (80/443) is public, data network is internal, restart policies + log rotation.
+services:
+  postgres:
+    ports: !reset []
+    networks: [data]
+  redis:
+    ports: !reset []
+  analytics:
+    image: ${REGISTRY:-ghcr.io/your-org}/propertysphere-analytics:${IMAGE_TAG:-latest}
+    build: !reset null
+    ports: !reset []
+  migrate:
+    image: ${REGISTRY:-ghcr.io/your-org}/propertysphere-api:${IMAGE_TAG:-latest}
+    build: !reset null
+    environment:
+      SEED_DEMO_DATA: "false"
+  api:
+    image: ${REGISTRY:-ghcr.io/your-org}/propertysphere-api:${IMAGE_TAG:-latest}
+    ports: !reset []
+    logging: &logging { driver: json-file, options: { max-size: "10m", max-file: "5" } }
+  worker:
+    image: ${REGISTRY:-ghcr.io/your-org}/propertysphere-api:${IMAGE_TAG:-latest}
+    logging: *logging
+  web:
+    image: ${REGISTRY:-ghcr.io/your-org}/propertysphere-web:${IMAGE_TAG:-latest}
+    build: !reset null
+    ports: !reset []
+    logging: *logging
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/nginx/propertysphere.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+    depends_on: [web, api]
+    networks: [app]
+    logging: *logging
+
+networks:
+  data: { internal: true }

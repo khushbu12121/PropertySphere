@@ -1,0 +1,6 @@
+# Reviewers required on protected branches (replace with real GitHub handles/teams)
+*                               @your-org/propertysphere-maintainers
+/backend/src/db/migrations/     @your-org/propertysphere-db-owners
+/backend/src/modules/lifecycle.service.js  @your-org/propertysphere-maintainers
+/.github/workflows/             @your-org/propertysphere-devops
+/deploy/                        @your-org/propertysphere-devops

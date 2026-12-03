@@ -1,0 +1,20 @@
+{
+  "group_by": "city",
+  "grid_km": null,
+  "areas": [
+    {
+      "area": "Bengaluru",
+      "count": 3,
+      "centroid": {
+        "lat": 12.971633,
+        "lng": 77.665267
+      },
+      "avg_rent": 71833.33,
+      "median_rent": 52000.0,
+      "min_rent": 18500.0,
+      "max_rent": 145000.0,
+      "avg_rent_per_sqft": 40.49,
+      "avg_bedrooms": 2.33
+    }
+  ]
+}

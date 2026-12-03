@@ -1,0 +1,25 @@
+node_modules/
+.next/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+backend/storage/
+backend/.test-storage/
+__pycache__/
+.pytest_cache/
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+deploy/backups/
+
+# Local test reports and temporary backups
+postman/*newman-report*.json
+backend/tests/*.bak
+docker-compose.backup.yml
+
+# Include safe environment templates
+!backend/.env.example
+!frontend/.env.example
+!deploy/.env.production.example

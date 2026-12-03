@@ -1,0 +1,111 @@
+﻿# PropertySphere local stack:  cp .env.example .env  &&  docker compose up -d --build
+# Host ports are deliberately non-default (3013/4013/8013/5433/6380) to avoid clashing with other local services.
+name: propertysphere
+
+x-api-env: &api-env
+  NODE_ENV: production
+  DATABASE_URL: postgres://${POSTGRES_USER:-propertysphere}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-propertysphere}
+  REDIS_URL: redis://redis:6379
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+  WEBHOOK_SECRET: ${WEBHOOK_SECRET:?set WEBHOOK_SECRET in .env}
+  ACCESS_TOKEN_TTL: ${ACCESS_TOKEN_TTL:-15m}
+  REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-7}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3013}
+  ANALYTICS_URL: http://analytics:8013
+  STORAGE_DIR: /data/storage
+  RENT_GRACE_DAYS: ${RENT_GRACE_DAYS:-5}
+  LATE_FEE_PERCENT: ${LATE_FEE_PERCENT:-5}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-propertysphere}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-propertysphere}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:5444:5432"]
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes: [redisdata:/data]
+    ports: ["127.0.0.1:6390:6379"]
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: ./backend
+    image: propertysphere-api:local
+    command: ["sh", "-c", "node src/db/migrate.js && node src/db/seed-if-empty.js"]
+    environment:
+      <<: *api-env
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    volumes: [storage:/data/storage]
+    depends_on: { postgres: { condition: service_healthy } }
+    networks: [data]
+    restart: "no"
+
+  analytics:
+    build: ./analytics
+    image: propertysphere-analytics:local
+    restart: unless-stopped
+    ports: ["127.0.0.1:${ANALYTICS_HOST_PORT:-8013}:8013"]
+    networks: [app]
+
+  api:
+    image: propertysphere-api:local
+    restart: unless-stopped
+    environment: *api-env
+    volumes: [storage:/data/storage]
+    ports: ["${API_HOST_PORT:-4013}:4013"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      analytics: { condition: service_healthy }
+    networks: [app, data]
+
+  worker:
+    image: propertysphere-api:local
+    restart: unless-stopped
+    command: ["node", "src/worker.js"]
+    environment: *api-env
+    volumes: [storage:/data/storage]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [data]
+    healthcheck: { disable: true }
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4013/api/v1}
+    image: propertysphere-web:local
+    restart: unless-stopped
+    ports: ["${WEB_HOST_PORT:-3013}:3013"]
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [app]
+
+networks:
+  app: {}
+  data: { internal: false }
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  storage: {}
