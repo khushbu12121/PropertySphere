@@ -1,10 +1,10 @@
 # PropertySphere API + worker image
-FROM node:22-alpine AS deps
+FROM node:25-alpine AS deps
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
-FROM node:22-alpine
+FROM node:25-alpine
 ENV NODE_ENV=production PORT=4013 STORAGE_DIR=/data/storage
 WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app && mkdir -p /data/storage && chown -R app:app /data
