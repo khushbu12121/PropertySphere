@@ -20,7 +20,7 @@ jobs:
           - { name: analytics, context: analytics }
           - { name: web, context: frontend }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: docker/login-action@v3
         with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
       - uses: docker/build-push-action@v6
@@ -38,7 +38,7 @@ jobs:
     environment: ${{ inputs.environment }}
     concurrency: deploy-${{ inputs.environment }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Deploy over SSH (pull images, migrate, restart)
         uses: appleboy/ssh-action@v1.2.0
         with:
