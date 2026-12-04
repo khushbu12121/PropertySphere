@@ -54,7 +54,7 @@ router.get('/integrations', wrap(async (_req, res) => {
   ]);
 }));
 
-// ───────── Incident simulation & diagnostics ─────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€ Incident simulation & diagnostics â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const CHECKS = {
   incorrect_availability: {
     title: 'Listings shown as available on non-vacant units',
@@ -75,7 +75,7 @@ const CHECKS = {
               WHERE x.id = s.id AND s.amount_paid <> x.total AND s.status <> 'waived'`,
   },
   document_exposure: {
-    title: 'Denied or cross-tenant document access attempts (last 7 days)',
+    title: 'Unauthorized document access attempts (last 7 days; security signal, not confirmed exposure)',
     sql: `SELECT a.actor_id, u.full_name, a.entity_id AS document_id, a.created_at FROM audit_logs a LEFT JOIN users u ON u.id = a.actor_id
            WHERE a.action = 'document.access_denied' AND a.created_at > now() - interval '7 days' ORDER BY a.created_at DESC LIMIT 50`,
   },

@@ -875,3 +875,18 @@ The application is available as a locally running Docker Compose stack.
 **Repository:** https://github.com/khushbu12121/PropertySphere
 
 **Deployment status:** Not deployed.
+
+## Latest Workflow and Incident Verification — 2026-12-05
+
+The latest full backend regression run completed successfully:
+
+- **8/8 test suites passed**
+- **58/58 tests passed**
+- **0 failed tests**
+- Execution time: 51.237 seconds
+
+Assessment 12 workflow coverage includes overlapping and concurrent lease activation, ownership and authorization, duplicate applications, rent calculations, renewal, deposit handling and maintenance status.
+
+Assessment 15 covers five incident categories: incorrect availability, rent-payment mismatch, duplicate applications, unauthorized document-access attempts and failed lease workflows. Two scenarios have controlled simulation-and-repair drills; the remaining three have diagnostic and regression/recovery tests.
+
+See [`docs/TEST_COVERAGE.md`](docs/TEST_COVERAGE.md) for the detailed test mapping and implementation boundaries.

@@ -178,3 +178,56 @@ PropertySphere has passed the recorded local backend, frontend and analytics tes
 The overlapping-active-lease capstone scenario and exact numeric code coverage percentages remain unverified.
 
 The project runs locally using Docker Compose. Production deployment has not been performed.
+
+## Assessment 12 and 15 — Latest Verification (2026-12-05)
+
+### Full Backend Regression Result
+
+Command: `npm test`
+
+- Test suites passed: **8 / 8**
+- Tests passed: **58 / 58**
+- Failed tests: **0**
+- Execution time: **51.237 seconds**
+- Test database: dedicated `propertysphere_test`
+
+### Assessment 12 — Property Workflow Testing
+
+The following required workflows are covered by automated backend tests:
+
+| Requirement | Test file | Coverage |
+|---|---|---|
+| Overlapping active leases | `tests/lifecycle.test.js` | API rejection and PostgreSQL exclusion constraint |
+| Concurrent lease activation | `tests/lifecycle.test.js` | Exactly one overlapping activation succeeds |
+| Ownership and authorization | `tests/authorization.test.js` | Cross-owner and cross-tenant access restrictions |
+| Duplicate applications | `tests/lifecycle.test.js` | Duplicate requests rejected |
+| Rent calculations | `tests/rent.unit.test.js` | Instalments, proration, month-end dates and totals |
+| Lease renewal | `tests/lifecycle.test.js` | Non-overlapping successor and duplicate renewal rejection |
+| Deposit handling | `tests/payments.test.js` | Deposit payment and settlement rules |
+| Maintenance status | `tests/maintenance.test.js` | Status transitions and access controls |
+
+Result: the complete backend regression suite passed, including these workflow tests.
+
+### Assessment 15 — Incident Simulation
+
+Incident test coverage:
+
+| Incident scenario | Verification |
+|---|---|
+| Incorrect property availability | Controlled simulation, diagnostic detection, repair and healthy re-check |
+| Rent-payment mismatch | Controlled simulation, diagnostic detection, repair and healthy re-check |
+| Duplicate applications | Duplicate request rejected and diagnostic count remains unchanged |
+| Unauthorized document access | Denied download recorded by the security diagnostic |
+| Failed lease workflow | Signed lease with pending deposit detected; payment and activation clear the diagnostic |
+
+Additional coverage:
+- Incident diagnostics are restricted to administrators.
+- Incident simulation is disabled in production.
+- Regression tests cover the affected application, document authorization and lease workflows.
+
+Important implementation boundary:
+- The controlled simulation endpoint currently supports `incorrect_availability` and `rent_payment_mismatch`.
+- The other three scenarios are exercised through diagnostic and regression/recovery tests, not through artificial failure injection.
+- The `document_exposure` diagnostic records unauthorized access attempts. Such an event is a security signal and does not by itself prove that a document was exposed.
+
+Result: all 4 tests in `tests/incidents.test.js` and the complete backend suite passed.
